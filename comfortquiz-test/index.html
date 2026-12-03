@@ -1006,17 +1006,14 @@ body { font-size: var(--t-body); }
   /* ---------- Scoring ---------- */
   function domainById(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === id) return DOMAINS[i]; return null; }
 
-  // Points per answer (0 = you go for it, 4 = you play it safe), in even steps.
-  // Changed Dec 3, 2026: the Nov 4 version bent middle answers toward safe AND counted 6 habits as full,
-  // which put typical answers in the high 70s and 80s.
-  var POINTS = {
-    recency: [0, 1, 2, 3, 4],
-    avoid:   [0, 1, 2, 3, 4],
-    like:    [0, 1, 2, 3, 4],
-    week:    [0, 1, 2, 3, 4]
-  };
-  var HABITS_FULL = 12; // each comfort habit you check adds the same amount
-  var WEIGHTS = { areas: 0.80, habits: 0.10, week: 0.10 };
+  // Points per answer (0 = you go for it, 4 = you play it safe). Middle answers lean a little safe.
+  // History: Oct version felt too flattering (typical ~42). Nov 4 version leaned hard toward safe and maxed habits at 6,
+  // so brave friends scored in the 60s-70s. Dec 3 test (even steps, habits 10%) felt too easy to comfort-heavy testers.
+  // This sits between the two.
+  var MID = [0, 1.25, 2.35, 3.3, 4];
+  var POINTS = { recency: MID, avoid: MID, like: MID, week: MID };
+  var HABITS_FULL = 10; // each comfort habit you check adds the same amount, up to 10
+  var WEIGHTS = { areas: 0.75, habits: 0.15, week: 0.10 };
   function computeScores(answers, habits) {
     var sums = {}, counts = {};
     DOMAINS.forEach(function (d) { sums[d.id] = 0; counts[d.id] = 0; });
@@ -2058,8 +2055,8 @@ body { font-size: var(--t-body); }
           '<p><b>Predictions are the data.</b> Fear updates most when what happened doesn\'t match what you expected. And if the nightmare does come true, getting through it is the most convincing data of all.</p>' +
         '</div></details>' +
         '<details><summary>How your score is calculated</summary><div class="body">' +
-          '<p>Each answer scores from 0 (you go for it) to 4 (you play it safe), in even steps. An area\'s number is its points out of 16, as a percentage.</p>' +
-          '<p>Your Comfort Score blends your seven areas (80%), your comfort habits (10%; each one you check adds the same amount) and how rarely your week includes something that makes you nervous (10%).</p>' +
+          '<p>Each answer scores from 0 (you go for it) to 4 (you play it safe). Middle answers lean a little toward safe. An area\'s number is its points out of 16, as a percentage.</p>' +
+          '<p>Your Comfort Score blends your seven areas (75%), your comfort habits (15%; each one you check adds the same amount, up to 10) and how rarely your week includes something that makes you nervous (10%).</p>' +
           '<p>Yours: areas ' + sc.avg + '% safe, habits ' + sc.habitPct + '%, week ' + sc.weekPct + '%. Total: ' + sc.overall + '%.</p>' +
           '<p>It\'s an estimate from your own answers, most useful compared against itself. Retake after 30 days.</p>' +
         '</div></details>' +
