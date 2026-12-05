@@ -152,7 +152,7 @@ a { color: var(--accent-text); }
 }
 
 /* ---------- Intro ---------- */
-.intro { display: grid; gap: 40px; }
+.intro { display: grid; gap: 40px; min-height: calc(100svh - 150px); align-content: center; }
 .intro-head { display: grid; gap: 18px; padding-top: 12px; }
 .intro h1 { font-size: clamp(2.3rem, 7vw, var(--step-4)); font-weight: 800; }
 .intro h1 em { font-style: normal; color: var(--accent-text); }
@@ -210,6 +210,7 @@ a { color: var(--accent-text); }
 .qhead { display: grid; gap: 12px; }
 #qtext { font-size: clamp(1.45rem, 4.6vw, var(--step-3)); font-weight: 700; outline: none; }
 .qhint { color: var(--muted); font-size: var(--step--1); }
+.qhint .qtip { display: block; color: var(--accent-text); margin-bottom: 0.6em; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .opts { display: grid; gap: 10px; }
 .opt { position: relative; display: flex; align-items: center; gap: 14px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; min-height: 58px; transition: border-color 0.15s ease, background 0.15s ease; -webkit-tap-highlight-color: transparent; }
@@ -318,7 +319,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .returning p { flex: 1 1 240px; min-width: 0; }
 .returning b { color: var(--accent-text); }
 .restore { border-top: 0; padding-top: 0; }
-.restore summary { font-family: var(--font-body); font-size: var(--step--1); color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.restore summary { font-family: var(--font-body); font-size: var(--step--1); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .code-in { flex: 1 1 220px; min-width: 0; font: 1rem var(--font-mono); letter-spacing: 0.03em; color: var(--ink); background: var(--surface-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; }
 .code-in:focus { border-color: var(--accent); outline: none; }
@@ -530,14 +531,13 @@ body { font-size: var(--t-body); }
   <!-- ===== Intro ===== -->
   <section class="screen intro" id="intro" aria-labelledby="intro-title">
     <div class="intro-head">
-      <p class="eyebrow">A self-check from <a href="https://imjustnate.com/">I'm Just Nate</a> · Nightmares Come True</p>
-      <h1 id="intro-title">How much of your life runs on <em>comfort</em>?</h1>
-      <p class="lede">30 quick steps (29 questions and a checklist), about 6 minutes. See how much of your life you spend playing it safe, where you do it most, and get a 30-day ladder out.</p>
+      <h1 id="intro-title">How much of your life do you spend <em>playing it safe</em>?</h1>
+      <p class="lede">Answer 29 quick questions and find out. About 6 minutes.</p>
       <div class="intro-actions">
-        <button class="btn btn-primary" id="start" type="button">Start the audit</button>
+        <button class="btn btn-primary" id="start" type="button">Take the quiz</button>
         <button class="btn btn-ghost" id="resume" type="button" hidden>Continue where you left off</button>
       </div>
-      <p class="fine">Your answers never leave this browser.</p>
+      <p class="fine">Free. Your answers never leave this browser.</p>
       <p class="unlock-note" id="unlock-note" hidden><b>All 7 ladders unlocked.</b> Take the audit to see them. Taken it before on another phone or browser? Paste your result code below.</p>
       <div class="returning" id="returning" hidden>
         <p id="last-line"></p>
@@ -555,40 +555,6 @@ body { font-size: var(--t-body); }
           <p class="status" id="code-status" role="status"></p>
         </div>
       </details>
-    </div>
-
-    <ul class="gets" aria-label="What you get">
-      <li><b>Comfort Score</b><span>How much of your life you spend playing it safe.</span></li>
-      <li><b>Zone map</b><span>Seven areas of life, and how safe you play it in each.</span></li>
-      <li><b>Your comfort habits</b><span>The quiet ways you keep yourself safe, and what to try instead.</span></li>
-      <li><b>A 30-day ladder</b><span>Steps from a 5-minute Bad Dream up to a real nightmare. Shuffle, write your own, log how it went, save as a PDF.</span></li>
-    </ul>
-
-    <div class="example" aria-label="Example result">
-      <div class="example-top">
-        <div class="example-svg" id="example-map"></div>
-        <div class="example-copy">
-          <span class="stamp">Example result</span>
-          <div class="example-num">68<small>%</small></div>
-          <p><b>Padded.</b> 68% of this person's life is lived playing it safe. Body and Being seen sit closest to the middle. Honesty reaches farthest out.</p>
-        </div>
-      </div>
-      <div class="readbox">
-        <h3>How to read the map</h3>
-        <ol class="howto" id="howto-intro"></ol>
-        <div id="example-key"></div>
-        <p class="fine">One spoke of the map laid flat, middle on the left. Body (88% safe) sits deep in comfort. Honesty (44% safe) reaches into the nervous ring.</p>
-      </div>
-    </div>
-
-    <div class="rules">
-      <h2>Before you start</h2>
-      <ul>
-        <li>Answer the way a friend who knows you well would answer for you. Everyone rates themselves a little braver than they are.</li>
-        <li>Answer for the last 3 months. What you actually did, not what you would do.</li>
-        <li>There are no good or bad scores. Comfort keeps you safe; too much of it keeps you small.</li>
-        <li>Go with your first answer. You can always go back.</li>
-      </ul>
     </div>
   </section>
 
@@ -1170,7 +1136,7 @@ body { font-size: var(--t-body); }
       var q = QUESTIONS[s], scale = SCALES[q.t];
       el("qarea").textContent = areaLabel(q);
       el("qtext").textContent = q.q;
-      el("qhint").innerHTML = esc(scale.hint) + '<span class="kbd"> Keys 1–5 work too.</span>';
+      el("qhint").innerHTML = (s === 0 ? '<span class="qtip">Answer the way a close friend would answer for you.</span>' : '') + esc(scale.hint) + '<span class="kbd"> Keys 1–5 work too.</span>';
       scale.opts.forEach(function (label, i) {
         var id = "q" + s + "o" + i;
         var lab = document.createElement("label");
@@ -1253,19 +1219,12 @@ body { font-size: var(--t-body); }
   });
 
   /* ---------- Intro ---------- */
-  var EXAMPLE = [
-    { id: "seen", pct: 81 }, { id: "social", pct: 63 }, { id: "asking", pct: 75 }, { id: "body", pct: 88 },
-    { id: "control", pct: 69 }, { id: "honesty", pct: 44 }, { id: "newness", pct: 56 }
-  ];
   function setupIntro() {
-    el("example-map").innerHTML = zoneMap(EXAMPLE, { title: "Example zone map" });
-    el("example-key").innerHTML = spokeKey([{ label: "Body", pct: 88 }, { label: "Honesty", pct: 44 }]);
-    el("howto-intro").innerHTML = howtoHtml();
     var saved = load(KEY_PROGRESS);
     var hasProgress = saved && saved.answers && saved.answers.some(function (a) { return a !== null; });
     el("resume").hidden = !hasProgress;
     var hist = loadHistory(), last = hist[hist.length - 1];
-    el("start").textContent = hasProgress ? "Start over" : (last ? "Retake the audit" : "Start the audit");
+    el("start").textContent = hasProgress ? "Start over" : (last ? "Retake the quiz" : "Take the quiz");
     el("returning").hidden = !last;
     if (last) {
       var ago = Math.floor((Date.now() - new Date(last.date).getTime()) / 86400000);
@@ -2086,7 +2045,7 @@ body { font-size: var(--t-body); }
       '</section>' +
 
       '<section class="sec" aria-label="Retake">' +
-        '<div class="actions"><button class="btn btn-ghost" type="button" id="retake">Retake the audit</button></div>' +
+        '<div class="actions"><button class="btn btn-ghost" type="button" id="retake">Retake the quiz</button></div>' +
         '<p class="fine">Retake on day 30. New phone or browser? Paste your result code at the start.</p>' +
       '</section>' +
 
