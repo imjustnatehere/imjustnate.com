@@ -211,6 +211,7 @@ a { color: var(--accent-text); }
 #qtext { font-size: clamp(1.45rem, 4.6vw, var(--step-3)); font-weight: 700; outline: none; }
 .qhint { color: var(--muted); font-size: var(--step--1); }
 .qhint .qtip { display: block; color: var(--accent-text); margin-bottom: 0.6em; }
+.qhint .qex { display: block; color: var(--ink); font-size: var(--step-0); margin-bottom: 0.5em; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .opts { display: grid; gap: 10px; }
 .opt { position: relative; display: flex; align-items: center; gap: 14px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; min-height: 58px; transition: border-color 0.15s ease, background 0.15s ease; -webkit-tap-highlight-color: transparent; }
@@ -610,10 +611,9 @@ body { font-size: var(--t-body); }
 
   /* ---------- Content ---------- */
   var SCALES = {
-    recency: { hint: "Pick the closest, then tap Next.", opts: ["This week", "This month", "Within the last 3 months", "Within the last year", "Over a year ago, or never"] },
+    recency: { hint: "Pick the closest, then tap Next.", opts: ["This week", "This month", "In the last 3 months", "In the last year", "Over a year ago, or never"] },
     avoid:   { hint: "Think about the last 3 months. Pick one, then tap Next.", opts: ["Never", "Rarely", "Sometimes", "Often", "Almost always"] },
-    like:    { hint: "How much does this sound like you? Pick one, then tap Next.", opts: ["Not like me", "A little like me", "Somewhat like me", "Mostly like me", "Exactly like me"] },
-    week:    { hint: "A rough guess is fine. Pick one, then tap Next.", opts: ["More than 6 hours", "3 to 6 hours", "1 to 3 hours", "Less than an hour", "Almost none"] }
+    week:    { hint: "A rough guess is fine. Pick one, then tap Next.", opts: ["4 or more times", "2 or 3 times", "About once", "Less than once a week", "Almost never"] }
   };
 
   // Each area: 4 rungs, 6 options per rung.
@@ -816,89 +816,46 @@ body { font-size: var(--t-body); }
       ] }
   ];
 
-  // p = the "proof" line shown when an answer lands on the brave end. {when} fills in "this week", "this month" or "in the last 3 months".
+  // 29 slots in a fixed order (saved results and result codes depend on it). Every answer runs brave (0) to safe (4).
+  // q = the question, kept short. ex = examples shown under it.
   var QUESTIONS = [
-    { d: "seen", t: "recency", q: "When did you last perform, present or speak up in front of a group in a way that made you nervous? A toast, a pitch, a song or a hard opinion in a meeting all count.",
-      p: "You spoke up or performed in front of a group {when}, nerves and all." },
-    { d: "seen", t: "avoid", q: "When there's a chance to be the center of attention (a toast, the dance floor, a turn at the mic), how often do you find a way out of it?",
-      p: "When there's a chance to be the center of attention, you rarely duck out of it." },
-    { d: "seen", t: "like", q: "I would rather do something badly in private than decently where people can see.",
-      p: "You'd rather try something where people can see than hide it." },
-    { d: "seen", t: "recency", q: "When did you last share something you made (writing, music, art, an idea) with people whose opinion matters to you, and felt nervous about it?",
-      p: "You shared something you made with people whose opinion matters to you {when}." },
+    { d: "seen", t: "recency", q: "When did you last get up in front of a group?", ex: "A talk, a toast, a song, a presentation at work or school." },
+    { d: "seen", t: "avoid", q: "How often do you dodge being the center of attention?", ex: "The dance floor, a turn at the mic, being the one who goes first." },
+    { d: "seen", t: "avoid", q: "How often do you hold back because people might be watching?", ex: "Singing along, asking a question, joining a game." },
+    { d: "seen", t: "recency", q: "When did you last show people something you made?", ex: "Writing, music, art, a video or an idea, shown to people whose opinion matters to you." },
 
-    { d: "social", t: "recency", q: "When did you last start a conversation with a stranger that went past small talk, one you had to work up to?",
-      p: "You had a real conversation with a stranger {when}." },
-    { d: "social", t: "avoid", q: "When you're invited somewhere you won't know many people, how often do you skip it?",
-      p: "You show up even when you won't know many people there." },
-    { d: "social", t: "recency", q: "When did you last go to something social on your own where you didn't know anyone: an event, a class, a meetup?",
-      p: "You went to something on your own where you didn't know anyone {when}." },
-    { d: "social", t: "like", q: "At social events, I mostly stay with the people I came with.",
-      p: "At events, you leave the people you came with and meet new ones." },
+    { d: "social", t: "recency", q: "When did you last have a real conversation with a stranger?", ex: "More than small talk: you learned something about them." },
+    { d: "social", t: "avoid", q: "How often do you skip events where you won't know many people?" },
+    { d: "social", t: "recency", q: "When did you last go somewhere alone where you knew no one?", ex: "An event, a class, a meetup, a party." },
+    { d: "social", t: "avoid", q: "How often do you leave an event without meeting anyone new?", ex: "Sticking with the people you came with counts." },
 
-    { d: "asking", t: "recency", q: "When did you last ask for something you weren't sure you'd get, and felt nervous asking? A discount, a favor, a raise or a date all count.",
-      p: "You asked for something you weren't sure you'd get {when}." },
-    { d: "asking", t: "avoid", q: "How often do you decide not to ask because you assume the answer would be no?",
-      p: "You ask even when you think the answer might be no." },
-    { d: "asking", t: "recency", q: "When did you last send a message, pitch or application you were nervous to send, to someone who might ignore it?",
-      p: "You sent a message, pitch or application that could have been ignored {when}." },
-    { d: "asking", t: "avoid", q: "When an order, a bill or a piece of work isn't what you asked for, how often do you let it go rather than say something?",
-      p: "You speak up when something isn't what you asked for." },
+    { d: "asking", t: "recency", q: "When did you last ask for something you might not get?", ex: "A discount, a favor, a raise, a date." },
+    { d: "asking", t: "avoid", q: "How often do you skip asking because you assume they'll say no?" },
+    { d: "asking", t: "recency", q: "When did you last send a message or pitch that might get ignored?", ex: "A cold email, an application, a DM to someone you admire." },
+    { d: "asking", t: "avoid", q: "When something isn't what you asked for, how often do you let it go?", ex: "A wrong order, a mistake on a bill, work that missed the mark." },
 
-    { d: "body", t: "avoid", q: "How often do you avoid photos or videos of yourself, or delete them right after?",
-      p: "You let photos and videos of yourself exist." },
-    { d: "body", t: "recency", q: "When did you last wear something that made you feel noticeable or exposed?",
-      p: "You wore something that made you feel noticeable {when}." },
-    { d: "body", t: "avoid", q: "How often do you skip something physical (dancing, swimming, a game) because of how you'd look doing it?",
-      p: "You join in physical things without letting how you'll look stop you." },
-    { d: "body", t: "like", q: "I would only let someone post a photo of me if I could approve it first.",
-      p: "You let people post photos of you without approving them first." },
+    { d: "body", t: "avoid", q: "How often do you avoid photos or videos of yourself?", ex: "Stepping out of them, or deleting them right after." },
+    { d: "body", t: "recency", q: "When did you last wear something that made you feel noticeable?", ex: "Bolder, brighter or more fitted than you'd normally wear." },
+    { d: "body", t: "avoid", q: "How often do you sit out because of how you'd look?", ex: "Dancing, swimming, a game, a workout class." },
+    { d: "body", t: "recency", q: "When did you last dance, swim or play a sport in front of people?" },
 
-    { d: "control", t: "avoid", q: "How often do you need to know the plan (where, who, how long) before you'll say yes?",
-      p: "You say yes before you know the whole plan." },
-    { d: "control", t: "recency", q: "When did you last let someone else make a real decision you'd rather have made yourself (the plan, the order, the route), without overriding it?",
-      p: "You let someone else make a real decision for you {when}." },
-    { d: "control", t: "avoid", q: "When you don't know what to expect, how often do you reach for your phone to check, research or escape?",
-      p: "You can sit in not knowing without reaching for your phone." },
-    { d: "control", t: "like", q: "I keep a way out of most plans: I can leave early, cancel, or watch from the side.",
-      p: "You commit to plans without keeping a way out." },
+    { d: "control", t: "avoid", q: "How often do you need the whole plan before you'll say yes?", ex: "Where, who, how long, how you'll get home." },
+    { d: "control", t: "recency", q: "When did you last let someone else decide, and go with it?", ex: "The plan, the restaurant, the route. Something you'd rather have picked." },
+    { d: "control", t: "avoid", q: "When you don't know what to expect, how often do you grab your phone?", ex: "To check, to look it up, or to escape the moment." },
+    { d: "control", t: "recency", q: "When did you last do something with no plan at all?", ex: "A last-minute trip, a yes before you knew the details." },
 
-    { d: "honesty", t: "recency", q: "When did you last tell someone how you really felt, when it was uncomfortable to say?",
-      p: "You told someone how you really felt {when}, even though it was hard to say." },
-    { d: "honesty", t: "avoid", q: "When someone asks how you are, how often do you give the easy answer instead of the true one?",
-      p: "You give the true answer when people ask how you are." },
-    { d: "honesty", t: "recency", q: "When did you last admit out loud that you'd failed at something, or didn't know something, when it was embarrassing to admit?",
-      p: "You admitted out loud that you'd failed or didn't know something {when}." },
-    { d: "honesty", t: "like", q: "When things get personal, I use a joke to change the subject.",
-      p: "You let things get personal without joking your way out." },
+    { d: "honesty", t: "recency", q: "When did you last tell someone something that was hard to say?", ex: "How you really feel, that they hurt you, that you need help." },
+    { d: "honesty", t: "avoid", q: "How often do you say \u201cI'm good\u201d when you're not?" },
+    { d: "honesty", t: "recency", q: "When did you last admit out loud that you were wrong or didn't know?", ex: "At work, with friends, anywhere it was embarrassing." },
+    { d: "honesty", t: "avoid", q: "When things get personal, how often do you joke to change the subject?" },
 
-    { d: "newness", t: "recency", q: "When did you last do something for the very first time that made you nervous? A new restaurant doesn't count.",
-      p: "You did something new that made you nervous {when}." },
-    { d: "newness", t: "avoid", q: "How often do you skip trying something because you'd be bad at it at first?",
-      p: "You try things even when you'll be bad at them at first." },
-    { d: "newness", t: "recency", q: "When did you last take a class or lesson where you were the least experienced person there?",
-      p: "You were the least experienced person in a class or lesson {when}." },
-    { d: "newness", t: "like", q: "Most of my weeks look almost exactly the same.",
-      p: "Your weeks don't all look the same." },
+    { d: "newness", t: "recency", q: "When did you last try something you'd never done before?", ex: "A class, a sport, a skill, a trip. Bigger than a new restaurant." },
+    { d: "newness", t: "avoid", q: "How often do you skip something because you'd be bad at it at first?" },
+    { d: "newness", t: "recency", q: "When did you last do something where everyone else was better than you?", ex: "A class, a game, a group, a new job." },
+    { d: "newness", t: "avoid", q: "How often do you turn down something new when it's offered?", ex: "An invite to try a sport, a class, a trip, a kind of food." },
 
-    { d: "week", t: "week", q: "In a typical week, how much time do you spend doing something that makes you genuinely nervous? Busy or stressed doesn't count.",
-      p: "You spend {hours} a week doing things that make you nervous." }
+    { d: "week", t: "week", q: "In a typical week, how many times do you do something on purpose that makes you nervous?", ex: "Something you chose, not just a stressful day." }
   ];
-
-  var WHEN = ["this week", "this month", "in the last 3 months"];
-  function proofList(answers) {
-    var out = [];
-    QUESTIONS.forEach(function (q, i) {
-      var a = answers[i];
-      if (a === null || a === undefined) return;
-      var limit = q.t === "recency" ? 2 : 1;
-      if (a > limit) return;
-      var text = q.p.replace("{when}", WHEN[a] || "").replace("{hours}", a === 0 ? "more than 6 hours" : "3 to 6 hours");
-      out.push({ a: a, i: i, text: text });
-    });
-    out.sort(function (x, y) { return x.a - y.a || x.i - y.i; });
-    return out.slice(0, 6).map(function (o) { return o.text; });
-  }
 
   var HABITS = [
     { id: "rehearse", name: "Rehearsing", text: "I rehearse what I'll say before calls or conversations.",
@@ -1014,15 +971,14 @@ body { font-size: var(--t-body); }
   /* ---------- Scoring ---------- */
   function domainById(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === id) return DOMAINS[i]; return null; }
 
-  // Points per answer (0 = you go for it, 4 = you play it safe). Doing something only now and then
-  // still counts mostly as comfort, so the middle answers lean toward the safe end.
-  var POINTS = {
-    recency: [0, 1.6, 2.7, 3.6, 4],
-    avoid:   [0, 1.3, 2.6, 3.5, 4],
-    like:    [0, 1.3, 2.6, 3.5, 4],
-    week:    [0, 1.3, 2.6, 3.5, 4]
-  };
-  var HABITS_FULL = 6; // checking 6 or more comfort habits counts as fully cushioned
+  // Points per answer (0 = you go for it, 4 = you play it safe). Middle answers lean a little safe.
+  // History: Oct version felt too flattering (typical ~42). Nov 4 version leaned hard toward safe and maxed habits at 6,
+  // so brave friends scored in the 60s-70s. Dec 3 test (even steps, habits 10%) felt too easy to comfort-heavy testers.
+  // This sits between the two.
+  var MID = [0, 1.25, 2.35, 3.3, 4];
+  var POINTS = { recency: MID, avoid: MID, like: MID, week: MID };
+  var HABITS_FULL = 10; // each comfort habit you check adds the same amount, up to 10
+  var WEIGHTS = { areas: 0.75, habits: 0.15, week: 0.10 };
   function computeScores(answers, habits) {
     var sums = {}, counts = {};
     DOMAINS.forEach(function (d) { sums[d.id] = 0; counts[d.id] = 0; });
@@ -1040,7 +996,7 @@ body { font-size: var(--t-body); }
     });
     var avg = domains.reduce(function (s, d) { return s + d.pct; }, 0) / domains.length;
     var habitPct = Math.min(habits.length / HABITS_FULL, 1) * 100;
-    var overall = Math.round(0.72 * avg + 0.18 * habitPct + 0.10 * weekPct);
+    var overall = Math.round(WEIGHTS.areas * avg + WEIGHTS.habits * habitPct + WEIGHTS.week * weekPct);
     return { overall: overall, domains: domains, habitPct: Math.round(habitPct), weekPct: Math.round(weekPct), avg: Math.round(avg) };
   }
 
@@ -1136,7 +1092,7 @@ body { font-size: var(--t-body); }
       var q = QUESTIONS[s], scale = SCALES[q.t];
       el("qarea").textContent = areaLabel(q);
       el("qtext").textContent = q.q;
-      el("qhint").innerHTML = (s === 0 ? '<span class="qtip">Answer the way a close friend would answer for you.</span>' : '') + esc(scale.hint) + '<span class="kbd"> Keys 1–5 work too.</span>';
+      el("qhint").innerHTML = (q.ex ? '<span class="qex">' + esc(q.ex) + '</span>' : '') + (s === 0 ? '<span class="qtip">Answer the way a close friend would answer for you.</span>' : '') + esc(scale.hint) + '<span class="kbd"> Keys 1–5 work too.</span>';
       scale.opts.forEach(function (label, i) {
         var id = "q" + s + "o" + i;
         var lab = document.createElement("label");
@@ -1908,8 +1864,7 @@ body { font-size: var(--t-body); }
     hist.forEach(function (e) { if (e.date < nowIso && (!replay || e !== replay)) prev = e; });
     var code = encodeResult(answers, habits, nowIso);
     var other = 100 - sc.overall;
-    var proofs = proofList(answers);
-    R = { sc: sc, band: band, sorted: sorted, lowest: lowest, A: A, B: B, date: nowIso, habits: habits, code: code, other: other, proofs: proofs };
+    R = { sc: sc, band: band, sorted: sorted, lowest: lowest, A: A, B: B, date: nowIso, habits: habits, code: code, other: other };
     editing = null; logEditing = null;
 
     // The goal is framed as the pushing-yourself number going up.
@@ -2058,8 +2013,8 @@ body { font-size: var(--t-body); }
           '<p><b>Predictions are the data.</b> Fear updates most when what happened doesn\'t match what you expected. And if the nightmare does come true, getting through it is the most convincing data of all.</p>' +
         '</div></details>' +
         '<details><summary>How your score is calculated</summary><div class="body">' +
-          '<p>Each answer scores from 0 (you go for it) to 4 (you play it safe). Middle answers lean safe on purpose: doing something now and then still counts mostly as comfort. An area\'s number is its points out of 16, as a percentage.</p>' +
-          '<p>Your Comfort Score blends your seven areas (72%), your comfort habits (18%; six or more counts as fully cushioned) and how little of your week makes you genuinely nervous (10%).</p>' +
+          '<p>Each answer scores from 0 (you go for it) to 4 (you play it safe). Middle answers lean a little toward safe. An area\'s number is its points out of 16, as a percentage.</p>' +
+          '<p>Your Comfort Score blends your seven areas (75%), your comfort habits (15%; each one you check adds the same amount, up to 10) and how rarely your week includes something that makes you nervous (10%).</p>' +
           '<p>Yours: areas ' + sc.avg + '% safe, habits ' + sc.habitPct + '%, week ' + sc.weekPct + '%. Total: ' + sc.overall + '%.</p>' +
           '<p>It\'s an estimate from your own answers, most useful compared against itself. Retake after 30 days.</p>' +
         '</div></details>' +
