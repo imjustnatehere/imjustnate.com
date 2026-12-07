@@ -299,7 +299,11 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .ladder-num { font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); color: var(--accent-text); margin: 0 0 -6px; }
 .ladders-title { margin: 28px 0 14px; font-size: var(--t-h3); }
 .ladders-sub { grid-column: 1 / -1; margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); }
-.jump, .savebox { width: 100%; max-width: 560px; min-width: 0; box-sizing: border-box; justify-self: start; }
+.jump, .savebox, .bubble { width: 100%; max-width: 560px; min-width: 0; box-sizing: border-box; justify-self: start; }
+.bubble { position: relative; display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: rgba(135, 150, 220, 0.14); border: 1px solid rgba(135, 150, 220, 0.35); }
+.bubble::before { content: ""; position: absolute; top: -8px; left: 34px; width: 14px; height: 14px; background: #171a26; border-top: 1px solid rgba(135, 150, 220, 0.35); border-left: 1px solid rgba(135, 150, 220, 0.35); transform: rotate(45deg); }
+.bubble p { margin: 0; max-width: none; }
+.bubble .muted { color: #c3c8e6; }
 .jump { justify-content: space-between; }
 .savebox { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .savebox p { margin: 0; }
@@ -1937,12 +1941,11 @@ body { font-size: var(--t-body); }
         '<h1 id="res-title" class="sr">Your results</h1>' +
         '<div class="score-row"><div class="score" aria-label="Comfort Score ' + sc.overall + ' percent">' + sc.overall + '<small>%</small></div>' +
         '<div class="band"><span class="eyebrow">Comfort Score</span><span class="band-name">' + band.name + '</span></div></div>' +
-        '<p class="lead"><b>' + sc.overall + '%</b> of your life is lived playing it safe. ' + pushLine + '</p>' +
-        '<p class="muted">' + band.text + '</p>' +
-        '<a class="jump" href="#your-ladder" id="jump-ladder">How to get less scared: your ladder <span aria-hidden="true">↓</span></a>' +
+        '<div class="bubble"><p class="lead"><b>' + sc.overall + '%</b> of your life is lived playing it safe. ' + pushLine + '</p>' +
+        '<p class="muted">' + band.text + '</p></div>' +
         '<div class="savebox" role="group" aria-labelledby="save-h">' +
           '<p class="save-top"><b id="save-h">Save your results</b> ' +
-            (IN_APP ? '<span class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. Save before you close it.</span>' : '<span>They only live in this browser.</span>') + '</p>' +
+            (IN_APP ? '<span class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. Save before you close it or you could lose your results.</span>' : '<span>They only live in this browser.</span>') + '</p>' +
           '<div class="code-row"><label class="sr" for="email-in">Your email address</label>' +
             '<input id="email-in" class="email-in" type="email" inputmode="email" autocomplete="email" placeholder="Your email">' +
             '<a class="btn btn-primary btn-small" id="email-btn" href="mailto:">Email me</a></div>' +
@@ -1953,6 +1956,7 @@ body { font-size: var(--t-body); }
           '<p class="fine" id="pdf-note" hidden>Downloads don\'t work here. Use Copy as text.</p>' +
           '<div id="code-fallback"></div><div id="res-fallback"></div>' +
         '</div>' +
+        '<a class="jump" href="#your-ladder" id="jump-ladder">How to get less scared: your ladder <span aria-hidden="true">↓</span></a>' +
         (replay ? '<p class="fine">A saved result from ' + fmtDate(nowIso) + '.</p>' : '') +
       '</header>' +
 
