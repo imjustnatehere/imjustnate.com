@@ -299,12 +299,19 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .ladder-num { font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); color: var(--accent-text); margin: 0 0 -6px; }
 .ladders-title { margin: 28px 0 14px; font-size: var(--t-h3); }
 .ladders-sub { grid-column: 1 / -1; margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); }
-.map-cap { text-align: center; margin: 6px 0 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.savebox { display: grid; gap: 12px; margin-top: 28px; padding: 20px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--stretch-soft); }
-.savebox h2 { font-size: var(--t-h3); }
+.jump, .savebox { width: 100%; max-width: 560px; min-width: 0; box-sizing: border-box; justify-self: start; }
+.jump { justify-content: space-between; }
+.savebox { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .savebox p { margin: 0; }
-.savebox .code-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.savebox .email-in { flex: 1 1 180px; min-width: 0; }
+.save-top { font-size: var(--t-small); color: var(--muted); }
+.save-top b { color: var(--ink); margin-right: 4px; }
+.savebox .code-row { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; }
+.savebox .email-in { flex: 1 1 0; width: 0; min-width: 0; min-height: 40px; padding: 8px 12px; }
+.savebox > div:empty { display: none; }
+.savebox .btn-small { min-height: 40px; white-space: nowrap; }
+.save-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.save-links .link-btn { min-height: 30px; padding: 2px 0; font-size: var(--t-small); color: var(--muted); }
+.areas-title { font-size: 1.5rem; font-weight: 800; margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .inapp-warn { color: var(--accent-text); font-weight: 700; }
 .code-inline { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
 .lo-title { font-size: var(--t-title); font-weight: 800; }
@@ -1933,33 +1940,28 @@ body { font-size: var(--t-body); }
         '<p class="lead"><b>' + sc.overall + '%</b> of your life is lived playing it safe. ' + pushLine + '</p>' +
         '<p class="muted">' + band.text + '</p>' +
         '<a class="jump" href="#your-ladder" id="jump-ladder">How to get less scared: your ladder <span aria-hidden="true">↓</span></a>' +
+        '<div class="savebox" role="group" aria-labelledby="save-h">' +
+          '<p class="save-top"><b id="save-h">Save your results</b> ' +
+            (IN_APP ? '<span class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. Save before you close it.</span>' : '<span>They only live in this browser.</span>') + '</p>' +
+          '<div class="code-row"><label class="sr" for="email-in">Your email address</label>' +
+            '<input id="email-in" class="email-in" type="email" inputmode="email" autocomplete="email" placeholder="Your email">' +
+            '<a class="btn btn-primary btn-small" id="email-btn" href="mailto:">Email me</a></div>' +
+          '<p class="save-links"><button class="link-btn" type="button" id="copy-code">Copy my code</button>' +
+            '<button class="link-btn" type="button" id="pdf" hidden>Save PDF</button>' +
+            '<button class="link-btn" type="button" id="copy-res">Copy as text</button>' +
+            '<span class="status" id="code-copy-status" role="status"></span><span class="status" id="pdf-status" role="status"></span></p>' +
+          '<p class="fine" id="pdf-note" hidden>Downloads don\'t work here. Use Copy as text.</p>' +
+          '<div id="code-fallback"></div><div id="res-fallback"></div>' +
+        '</div>' +
         (replay ? '<p class="fine">A saved result from ' + fmtDate(nowIso) + '.</p>' : '') +
       '</header>' +
-
-      '<section class="savebox" aria-labelledby="save-h">' +
-        '<h2 id="save-h">Save your results</h2>' +
-        '<p>They only live in this browser. Email them to yourself so you can come back to your ladders and retake in 30 days.</p>' +
-        (IN_APP ? '<p class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. When you close it, your results can disappear. Save them now.</p>' : '') +
-        '<div class="code-row"><label class="sr" for="email-in">Your email address</label>' +
-          '<input id="email-in" class="email-in" type="email" inputmode="email" autocomplete="email" placeholder="Your email">' +
-          '<a class="btn btn-primary btn-small" id="email-btn" href="mailto:">Email my results to me</a></div>' +
-        '<div class="actions"><button class="btn btn-ghost btn-small" type="button" id="copy-code">Copy my code</button>' +
-          '<button class="btn btn-ghost btn-small" type="button" id="pdf" hidden>Download PDF</button>' +
-          '<span class="status" id="code-copy-status" role="status"></span><span class="status" id="pdf-status" role="status"></span></div>' +
-        '<div id="code-fallback"></div>' +
-        '<p class="fine">Your code: <code class="code-inline" id="res-code">' + code + '</code>. Paste it at the start of the quiz on any phone or browser and your results come back.</p>' +
-        '<p class="fine" id="email-note">Email didn\'t open? Some apps block it. <button class="link-btn" type="button" id="copy-res">Copy everything as text</button> and paste it anywhere.</p>' +
-        '<p class="fine" id="pdf-note" hidden>Downloads don\'t work in this view. Copy it as text instead.</p>' +
-        '<div id="res-fallback"></div>' +
-      '</section>' +
 
       '<section class="sec" aria-labelledby="map-h"><div class="sec-head"><h2 id="map-h">Your zone map</h2>' +
         '<p>Each dot is an area of your life. The closer to the middle, the safer you play it.</p></div>' +
         '<div class="mapgrid"><div>' + zoneMap(sc.domains, { title: "Your zone map" }) +
-        '<p class="map-cap">7 Life Areas</p>' +
         '<div class="legend" style="justify-content:center;margin-top:10px"><span><i style="background:var(--comfort)"></i>Comfort zone (55% safe or more)</span><span><i style="background:var(--accent)"></i>Pushing yourself</span></div></div>' +
-        '<div class="bars-wrap"><p class="bars-note">How much you play it safe vs. push yourself in each area, from your four answers about it.' +
-          (prev && prev.domains ? ' The small number is the change in pushing yourself since ' + fmtDate(prev.date) + '.' : '') + '</p>' +
+        '<div class="bars-wrap"><h3 class="areas-title">7 Life Areas</h3>' +
+          (prev && prev.domains ? '<p class="bars-note">The small number is the change in pushing yourself since ' + fmtDate(prev.date) + '.</p>' : '') +
         '<ul class="bars" aria-label="How safe you play it in each area, least comfortable first">' + bars + '</ul></div></div>' +
       '</section>' +
 
@@ -1975,16 +1977,6 @@ body { font-size: var(--t-body); }
         '<div class="ladders" id="ladders"></div>' +
         '<div id="unlock-host"></div>' +
         '<div id="dlog"></div>' +
-      '</section>' +
-
-      '<section class="sec" aria-labelledby="other-h"><div class="sec-head"><h2 id="other-h">The ' + other + '% where you push yourself</h2>' +
-        '<p>Where you feel the nerves and go anyway.</p></div>' +
-        '<div class="truths">' +
-          '<article class="truth"><h3>It isn\'t where you\'re fearless</h3><p>Fear still shows up. It just doesn\'t get the final say.</p></article>' +
-          '<article class="truth"><h3>It\'s already on the record</h3><p>It comes from what you actually did in the last 3 months. Proof you can do hard things.</p></article>' +
-          '<article class="truth"><h3>It\'s what the ladder grows</h3><p>Every step moves a little of your ' + sc.overall + '% over here. Retake in 30 days and watch it grow.</p></article>' +
-        '</div>' +
-        '<p class="other-note">You don\'t need 100%. Comfort is where you rest. The goal is to choose your discomfort, instead of letting comfort choose for you.</p>' +
       '</section>' +
 
       '<section class="sec" aria-labelledby="share-h"><div class="sec-head"><h2 id="share-h">Share your score</h2>' +
