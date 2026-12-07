@@ -296,6 +296,19 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .own-input { width: 100%; font: var(--step-0)/1.5 var(--font-body); color: var(--ink); background: var(--surface-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; min-height: 88px; }
 .own-input:focus { border-color: var(--accent); outline: none; }
 .ladder-note { font-size: var(--step--1); color: var(--muted); }
+.ladder-num { font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); color: var(--accent-text); margin: 0 0 -6px; }
+.ladders-title { margin: 28px 0 14px; font-size: var(--t-h3); }
+.ladders-sub { grid-column: 1 / -1; margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: var(--t-h3); }
+.map-cap { text-align: center; margin: 6px 0 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.savebox { display: grid; gap: 12px; margin-top: 28px; padding: 20px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--stretch-soft); }
+.savebox h2 { font-size: var(--t-h3); }
+.savebox p { margin: 0; }
+.savebox .code-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.savebox .email-in { flex: 1 1 180px; min-width: 0; }
+.inapp-warn { color: var(--accent-text); font-weight: 700; }
+.code-inline { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
+.lo-title { font-size: var(--t-title); font-weight: 800; }
+.lo-title:focus { outline: none; }
 
 /* Your other X% */
 .other-lead { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; line-height: 1.2; max-width: 32ch; text-wrap: balance; }
@@ -1314,6 +1327,15 @@ body { font-size: var(--t-body); }
 
   /* ---------- Results ---------- */
   var R = null; // current results context
+  // Instagram, TikTok and Facebook open links in their own browsers, which can lose saved results.
+  var IN_APP = (function () {
+    var ua = navigator.userAgent || "";
+    if (/Instagram/i.test(ua)) return "Instagram";
+    if (/musical_ly|TikTok|BytedanceWebview|trill_/i.test(ua)) return "TikTok";
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
+    if (/Snapchat/i.test(ua)) return "Snapchat";
+    return "";
+  })();
 
   function fmtDate(iso) {
     try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); } catch (e) { return ""; }
@@ -1387,9 +1409,10 @@ body { font-size: var(--t-body); }
     return '<li class="rung" data-level="' + i + '">' + top + text + chips + '<div class="rung-actions">' + acts + '</div></li>';
   }
 
-  function ladderHtml(dom, pct) {
+  function ladderHtml(dom, pct, num) {
     var rungs = [0, 1, 2, 3].map(function (i) { return rungHtml(dom, i); }).join("");
-    return '<div class="ladder"><h3>' + esc(dom.name) + '<span>' + pct + '% playing it safe</span></h3><ol class="rungs" aria-label="' + esc(dom.name) + ' ladder, from the smallest step to the biggest">' + rungs + '</ol>' +
+    return '<div class="ladder">' + (num ? '<p class="ladder-num">Ladder ' + num + '</p>' : '') +
+      '<h3>' + esc(dom.name) + (typeof pct === "number" ? '<span>' + pct + '% playing it safe</span>' : '') + '</h3><ol class="rungs" aria-label="' + esc(dom.name) + ' ladder, from the smallest step to the biggest">' + rungs + '</ol>' +
       '<p class="ladder-note">Start at the top and work your way down.</p></div>';
   }
 
@@ -1419,7 +1442,7 @@ body { font-size: var(--t-body); }
   }
   function unlockHtml() {
     if (unlocked) {
-      return '<p class="unlock-done"><b>All 7 ladders unlocked.</b> Your two least comfortable areas come first, and your 30-day plan uses those. The other five are there when you\'re ready.</p>';
+      return '<p class="unlock-done"><b>All 7 ladders unlocked.</b> Your two least comfortable areas come first. The other five are there when you\'re ready.</p>';
     }
     var rest = R.sorted.slice(2).map(function (d) { return domainById(d.id).name; });
     return '<div class="unlock">' +
@@ -1455,8 +1478,10 @@ body { font-size: var(--t-body); }
   }
 
   function renderLadders() {
-    el("ladders").innerHTML = ladderList().map(function (p) { return ladderHtml(p[0], p[1]); }).join("");
-    el("plan").innerHTML = planHtml(R.A, R.B);
+    el("ladders").innerHTML = ladderList().map(function (p, i) {
+      var head = (i === 2 && !R.ladderOnly) ? '<p class="ladders-sub">Your other 5 ladders</p>' : '';
+      return head + ladderHtml(p[0], p[1], i + 1);
+    }).join("");
     if (editing) {
       var ta = el("own-" + editing.dom + "-" + editing.r);
       if (ta) { ta.value = rungState(editing.dom)[editing.r].own || ""; ta.focus(); }
@@ -1573,11 +1598,6 @@ body { font-size: var(--t-body); }
     lines.push("", "Comfort habits checked: " + R.habits.length + " of " + HABITS.length);
     lines.push("", "My result code (paste it in when I retake): " + R.code);
     ladderList().forEach(function (p) { lines.push("", "My ladder: " + p[0].name); ladderLines(p[0]).forEach(function (l) { lines.push(l); }); });
-    lines.push("", "My first 30 days");
-    buildPlan(R.A, R.B).forEach(function (w) {
-      lines.push(w.wk + " (" + w.label.toLowerCase() + ")");
-      w.items.forEach(function (it) { lines.push("· " + it[0] + ", " + it[1] + ": " + it[2]); });
-    });
     return lines.join("\n");
   }
 
@@ -1801,24 +1821,6 @@ body { font-size: var(--t-body); }
       y += 10;
     });
 
-    ensure(120);
-    rule();
-    para("My first 30 days", 14, "bold", INK, 2);
-    para("Two steps a week, one from each ladder. If a step feels like panic, drop down a rung. If it feels easy, skip up one.", 9.5, "normal", MUTED, 12);
-    buildPlan(R.A, R.B).forEach(function (w) {
-      ensure(110);
-      para(w.wk + "  -  " + w.label, 11, "bold", INK, 4);
-      w.items.forEach(function (it) {
-        font(10, "normal", INK);
-        var lines = doc.splitTextToSize(pdfClean(it[0] + " (" + it[1] + "): " + it[2]), CW - 22), lh = 10 * 1.32;
-        ensure(lines.length * lh + 6);
-        box(M + 2, y + 1.5, 8);
-        doc.text(lines, M + 20, y, { baseline: "top", lineHeightFactor: 1.32 });
-        y += lines.length * lh + 6;
-      });
-      y += 8;
-    });
-
     ensure(150);
     rule();
     para("The dread check, for every step", 14, "bold", INK, 8);
@@ -1856,9 +1858,9 @@ body { font-size: var(--t-body); }
 
   function onPdf() {
     var st = el("pdf-status");
-    if (!downloadsApi) { st.textContent = "Downloading isn't available in this view. Copy your plan as text instead."; return; }
+    if (!downloadsApi) { st.textContent = "Downloading isn't available in this view. Copy everything as text instead."; return; }
     var blob;
-    try { blob = buildPdf(); } catch (e) { st.textContent = "The PDF couldn't be made in this view. Copy your plan as text instead."; return; }
+    try { blob = buildPdf(); } catch (e) { st.textContent = "The PDF couldn't be made in this view. Copy everything as text instead."; return; }
     st.textContent = downloadsApi.native ? "Downloading…" : "Confirm the download to save it.";
     downloadsApi.save({ filename: "My Comfort Audit ladder.pdf", data: blob }).then(function (res) {
       st.textContent = res && res.status === "delivered" ? "Sent." :
@@ -1866,7 +1868,7 @@ body { font-size: var(--t-body); }
     }, function (err) {
       var c = err && err.code;
       st.textContent = c === "declined" ? "Download cancelled." :
-        (c === "rate_limited" ? "A save prompt is already open. Finish that one first." : "Downloading isn't available here. Copy your plan as text instead.");
+        (c === "rate_limited" ? "A save prompt is already open. Finish that one first." : "Downloading isn't available here. Copy everything as text instead.");
     });
   }
 
@@ -1921,11 +1923,6 @@ body { font-size: var(--t-body); }
     var scaleHtml = "";
     for (var i = 0; i <= 10; i++) scaleHtml += '<span class="' + (i >= 4 && i <= 7 ? "s" : (i >= 9 ? "p" : "")) + '">' + i + '</span>';
 
-    var lowName = domainById(lowest.id).name;
-    var personal = A.id === lowest.id
-      ? '<p>Your areas are close together. You\'re least comfortable in <b>' + esc(A.name) + '</b> (' + sorted[0].pct + '% safe).</p>'
-      : '<p>You\'re least comfortable in <b>' + esc(A.name) + '</b> (' + sorted[0].pct + '% safe): its dot sits closest to the middle, so your first ladder starts there. ' +
-        'You push yourself most in <b>' + esc(lowName) + '</b> (' + lowest.pct + '% safe): its dot reaches farthest out.</p>';
 
     var html =
       '<header class="res-head">' +
@@ -1939,27 +1936,42 @@ body { font-size: var(--t-body); }
         (replay ? '<p class="fine">A saved result from ' + fmtDate(nowIso) + '.</p>' : '') +
       '</header>' +
 
+      '<section class="savebox" aria-labelledby="save-h">' +
+        '<h2 id="save-h">Save your results</h2>' +
+        '<p>They only live in this browser. Email them to yourself so you can come back to your ladders and retake in 30 days.</p>' +
+        (IN_APP ? '<p class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. When you close it, your results can disappear. Save them now.</p>' : '') +
+        '<div class="code-row"><label class="sr" for="email-in">Your email address</label>' +
+          '<input id="email-in" class="email-in" type="email" inputmode="email" autocomplete="email" placeholder="Your email">' +
+          '<a class="btn btn-primary btn-small" id="email-btn" href="mailto:">Email my results to me</a></div>' +
+        '<div class="actions"><button class="btn btn-ghost btn-small" type="button" id="copy-code">Copy my code</button>' +
+          '<button class="btn btn-ghost btn-small" type="button" id="pdf" hidden>Download PDF</button>' +
+          '<span class="status" id="code-copy-status" role="status"></span><span class="status" id="pdf-status" role="status"></span></div>' +
+        '<div id="code-fallback"></div>' +
+        '<p class="fine">Your code: <code class="code-inline" id="res-code">' + code + '</code>. Paste it at the start of the quiz on any phone or browser and your results come back.</p>' +
+        '<p class="fine" id="email-note">Email didn\'t open? Some apps block it. <button class="link-btn" type="button" id="copy-res">Copy everything as text</button> and paste it anywhere.</p>' +
+        '<p class="fine" id="pdf-note" hidden>Downloads don\'t work in this view. Copy it as text instead.</p>' +
+        '<div id="res-fallback"></div>' +
+      '</section>' +
+
       '<section class="sec" aria-labelledby="map-h"><div class="sec-head"><h2 id="map-h">Your zone map</h2>' +
         '<p>Each dot is an area of your life. The closer to the middle, the safer you play it.</p></div>' +
         '<div class="mapgrid"><div>' + zoneMap(sc.domains, { title: "Your zone map" }) +
+        '<p class="map-cap">7 Life Areas</p>' +
         '<div class="legend" style="justify-content:center;margin-top:10px"><span><i style="background:var(--comfort)"></i>Comfort zone (55% safe or more)</span><span><i style="background:var(--accent)"></i>Pushing yourself</span></div></div>' +
         '<div class="bars-wrap"><p class="bars-note">How much you play it safe vs. push yourself in each area, from your four answers about it.' +
           (prev && prev.domains ? ' The small number is the change in pushing yourself since ' + fmtDate(prev.date) + '.' : '') + '</p>' +
         '<ul class="bars" aria-label="How safe you play it in each area, least comfortable first">' + bars + '</ul></div></div>' +
-        '<div class="readbox readcard"><h3>How to read your map</h3>' + personal +
-          spokeKey([{ label: A.short, pct: sorted[0].pct }].concat(A.id === lowest.id ? [] : [{ label: domainById(lowest.id).short, pct: lowest.pct }])) +
-          '<ol class="howto">' + howtoHtml() + '</ol></div>' +
       '</section>' +
 
       '<section class="sec" id="your-ladder" aria-labelledby="ladder-h"><div class="sec-head"><h2 id="ladder-h" tabindex="-1">Your ladder: how to get less scared</h2>' +
-        '<p>Fear shrinks the way a muscle grows: small reps, a little heavier each time. Your ladders are for the two areas where ' +
-        (allLow ? 'you have the most room left' : 'you\'re least comfortable') + ': <b>' + esc(A.name) + '</b> and <b>' + esc(B.name) + '</b>. Four steps each, from a 5-minute Bad Dream to the nightmare you\'ve been avoiding.</p></div>' +
+        '</div>' +
         '<div class="readcard howclimb"><h3>How it works</h3><ol class="howto">' +
           '<li><b>Start with the Bad Dream.</b> About 5 minutes. Do it this week.</li>' +
           '<li><b>Aim for nervous, not panicked.</b> Rate your dread from 0 to 10 first. 4 to 7 is right. A 9 or 10? Go smaller. Under 4? Go bigger.</li>' +
           '<li><b>Log it.</b> Tap Log it to rate your dread before, then how bad it actually got. It\'s usually less than you expected, and that gap teaches your brain it can handle more.</li>' +
           '<li><b>Move on when the last step felt doable,</b> not easy. Don\'t like a step? Tap Shuffle (six ideas per step) or write your own.</li>' +
         '</ol><p class="fine">Every step puts only you on the line, never anyone else.</p></div>' +
+        '<h3 class="ladders-title">Here are your two ladders for the areas where you play it the most safe</h3>' +
         '<div class="ladders" id="ladders"></div>' +
         '<div id="unlock-host"></div>' +
         '<div id="dlog"></div>' +
@@ -1989,34 +2001,6 @@ body { font-size: var(--t-body); }
       '<section class="sec" aria-labelledby="habits-h"><div class="sec-head"><h2 id="habits-h">Your comfort habits</h2>' +
         '<p>You checked ' + habits.length + ' of ' + HABITS.length + '. They make a moment easier, but they also stop you from finding out you\'d have been fine without them.</p></div>' +
         (habitCards ? '<div class="habits">' + habitCards + '</div>' : '<p class="empty">None checked. Either you face things head on, or your habits are well hidden. Try again after your next uncomfortable moment.</p>') +
-      '</section>' +
-
-      '<section class="sec" aria-labelledby="plan-h"><div class="sec-head"><h2 id="plan-h">Your first 30 days</h2>' +
-        '<p>Two steps a week, one from each ladder. If a step feels like panic, drop down a rung. If it feels easy, skip up one.</p></div>' +
-        '<ol class="plan" id="plan"></ol>' +
-        '<div class="save-row"><div class="actions">' +
-          '<button class="btn btn-primary" type="button" id="pdf" hidden>Download my plan (PDF)</button>' +
-          '<button class="btn btn-ghost" type="button" id="copy-res">Copy as text</button>' +
-          '<span class="status" id="pdf-status" role="status"></span></div>' +
-          '<p>Your ladders with boxes to tick, dread scores for each rung, and your 30-day plan.</p>' +
-          '<p id="pdf-note" hidden>Downloads don\'t work in this view. Copy it as text instead.</p>' +
-          '<div id="res-fallback"></div>' +
-        '</div>' +
-      '</section>' +
-
-      '<section class="sec" aria-labelledby="code-h"><div class="sec-head"><h2 id="code-h">Keep your results</h2>' +
-        '<p>Save this code or screenshot it. Paste it in when you retake in 30 days to see what changed, on any phone or browser. It\'s in your PDF too.</p></div>' +
-        '<div class="code-box"><span class="eyebrow">Your result code</span><code class="code" id="res-code">' + code + '</code>' +
-          '<div class="actions"><button class="btn btn-ghost btn-small" type="button" id="copy-code">Copy code</button><span class="status" id="code-copy-status" role="status"></span></div><div id="code-fallback"></div>' +
-          '<p class="fine">This browser remembers your results too, but some apps (like the browsers inside Instagram and TikTok) clear that. The code always works.</p>' +
-        '</div>' +
-        '<div class="email-box"><h3>Email it to yourself</h3>' +
-          '<p class="other-note">Your score, code, ladder and retake link in one email. This opens your email app, ready to send.</p>' +
-          '<div class="code-row"><label class="sr" for="email-in">Your email address</label>' +
-            '<input id="email-in" class="email-in" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com">' +
-            '<a class="btn btn-primary btn-small" id="email-btn" href="mailto:">Open my email app</a></div>' +
-          '<p class="fine" id="email-note">Didn\'t open? Some apps block it. Tap Copy as text above and email it to yourself.</p>' +
-        '</div>' +
       '</section>' +
 
       '<section class="sec" aria-label="Retake">' +
@@ -2085,6 +2069,37 @@ body { font-size: var(--t-body); }
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
   }
 
+  // Someone opened the unlock link in a browser that doesn't have their quiz results (e.g. they took it inside Instagram).
+  // The ladder ideas are the same for everyone, so show all 7 in their normal order.
+  function showLaddersOnly() {
+    R = { ladderOnly: true, sorted: DOMAINS.map(function (d) { return { id: d.id, pct: null }; }), A: DOMAINS[0], B: DOMAINS[1] };
+    editing = null; logEditing = null;
+    screens.results.innerHTML =
+      '<header class="res-head">' +
+        '<p class="eyebrow">The Comfort Audit</p>' +
+        '<h1 id="res-title" class="lo-title" tabindex="-1">All 7 ladders unlocked</h1>' +
+        '<p class="muted">This browser doesn\'t have your quiz results, so here are all 7 ladders in their normal order. Took the quiz inside Instagram or TikTok? Open it there and type the word in to see yours in your order, with your scores.</p>' +
+        '<div class="actions"><button class="btn btn-ghost btn-small" type="button" id="lo-take">Take the quiz here</button>' +
+          '<button class="btn btn-ghost btn-small" type="button" id="lo-code">I have a result code</button></div>' +
+      '</header>' +
+      '<section class="sec" id="your-ladder" aria-labelledby="ladder-h"><div class="sec-head"><h2 id="ladder-h" tabindex="-1">Your ladders: how to get less scared</h2></div>' +
+        '<div class="readcard howclimb"><h3>How it works</h3><ol class="howto">' +
+          '<li><b>Start with the Bad Dream.</b> About 5 minutes. Do it this week.</li>' +
+          '<li><b>Aim for nervous, not panicked.</b> Rate your dread from 0 to 10 first. 4 to 7 is right. A 9 or 10? Go smaller. Under 4? Go bigger.</li>' +
+          '<li><b>Log it.</b> Tap Log it to rate your dread before, then how bad it actually got.</li>' +
+          '<li><b>Move on when the last step felt doable,</b> not easy. Don\'t like a step? Tap Shuffle (six ideas per step) or write your own.</li>' +
+        '</ol></div>' +
+        '<div class="ladders" id="ladders"></div>' +
+        '<div id="dlog"></div>' +
+      '</section>';
+    show("results");
+    renderLadders();
+    el("ladders").addEventListener("click", onLadderClick);
+    el("lo-take").addEventListener("click", function () { show("intro"); setupIntro(); window.scrollTo(0, 0); });
+    el("lo-code").addEventListener("click", function () { show("intro"); setupIntro(); el("restore").open = true; el("code-in").focus(); });
+    el("res-title").focus({ preventScroll: true });
+  }
+
   // expose the PDF builder and unlock check for testing
   window.__comfortAudit.buildPdf = function () { return buildPdf(); };
   window.__comfortAudit.wordOk = wordOk;
@@ -2113,8 +2128,7 @@ body { font-size: var(--t-body); }
       var target = lh || el("your-ladder");
       if (target) { target.setAttribute("tabindex", "-1"); target.scrollIntoView({ block: "start" }); target.focus({ preventScroll: true }); }
     } else {
-      el("unlock-note").hidden = false;
-      el("restore").open = true;
+      showLaddersOnly();
     }
   }
 })();
