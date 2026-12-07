@@ -917,6 +917,21 @@ body { font-size: var(--t-body); }
   /* ---------- Storage (best effort) ---------- */
   function load(key) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  /* ---------- Totals for Nate (imjustnate.com/stats/) ---------- */
+  // Adds 1 to a public counter when someone starts, finishes, or unlocks the ladders. No answers or scores are sent.
+  // Open imjustnate.com/comfortquiz/?nocount=1 once in a browser to stop that browser from counting (for testing).
+  var COUNT_URL = "https://abacus.jasoncameron.dev/hit/imjustnate/";
+  var KEY_NOCOUNT = "comfortAudit.nocount.v1";
+  (function () {
+    var m = /[?&]nocount=([^&#]*)/.exec(location.search || "");
+    if (m) save(KEY_NOCOUNT, m[1] !== "0");
+  })();
+  function countEvent(key) {
+    if (load(KEY_NOCOUNT) === true) return;
+    if (!/(^|\.)imjustnate\.com$/.test(location.hostname)) return; // only the real site counts
+    try { fetch(COUNT_URL + key, { mode: "cors", keepalive: true }).catch(function () {}); } catch (e) {}
+  }
   function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -1141,8 +1156,11 @@ body { font-size: var(--t-body); }
     var s = state.step;
     if (s < QUESTIONS.length && state.answers[s] === null) return;
     if (s < TOTAL_STEPS - 1) { state.step++; persist(); renderStep(); window.scrollTo(0, 0); }
-    else if (unlocked) finish();   // already a subscriber: straight to results
-    else showReady();
+    else {
+      if (!state.counted) { state.counted = true; persist(); countEvent("comfortquiz-finished"); }
+      if (unlocked) finish();   // already a subscriber: straight to results
+      else showReady();
+    }
   }
   // "Your results are ready": optional newsletter sign-up, then results whether or not they subscribed.
   function showReady() {
@@ -1209,11 +1227,12 @@ body { font-size: var(--t-body); }
   el("start").addEventListener("click", function () {
     state = { step: 0, answers: QUESTIONS.map(function () { return null; }), habits: [] };
     persist(); show("quiz"); renderStep();
+    countEvent("comfortquiz-started");
   });
   el("resume").addEventListener("click", function () {
     var saved = load(KEY_PROGRESS);
     if (saved && saved.answers && saved.answers.length === QUESTIONS.length) {
-      state = { step: Math.min(saved.step || 0, TOTAL_STEPS - 1), answers: saved.answers, habits: saved.habits || [] };
+      state = { step: Math.min(saved.step || 0, TOTAL_STEPS - 1), answers: saved.answers, habits: saved.habits || [], counted: !!saved.counted };
     }
     show("quiz"); renderStep();
   });
@@ -1420,7 +1439,7 @@ body { font-size: var(--t-body); }
     if (!btn || !inp) return;
     function tryIt() {
       if (!wordOk(inp.value)) { el("unlock-status").textContent = "That's not the word. Check your welcome email from I'm Just Nate."; return; }
-      unlocked = true; save(KEY_UNLOCK, true);
+      unlocked = true; save(KEY_UNLOCK, true); countEvent("comfortquiz-unlocked");
       renderLadders(); renderUnlock();
       var h = el("ladders").querySelectorAll(".ladder h3")[2];
       if (h) { h.setAttribute("tabindex", "-1"); h.scrollIntoView({ block: "center" }); h.focus({ preventScroll: true }); }
@@ -2078,6 +2097,7 @@ body { font-size: var(--t-body); }
     try { ok = wordOk(decodeURIComponent(m[1])); } catch (e) {}
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
     if (!ok) return;
+    if (!unlocked) countEvent("comfortquiz-unlocked");
     unlocked = true; save(KEY_UNLOCK, true); arrivedUnlocked = true;
   })();
 

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comfort Audit numbers · i'm just nate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#060606">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@800&display=swap">
+<style>
+  :root { --bg: #060606; --surface: #111; --line: #262626; --ink: #f1efe9; --muted: #9a978f; --amber: #f2b544; --red: #ff3b30; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter Tight", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 560px; margin: 0 auto; padding: 22px 20px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 34px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: "Saira Semi Condensed", "Inter Tight", sans-serif; font-weight: 800; font-size: 1.35rem; color: var(--ink); text-decoration: none; }
+  .rec { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 26px; line-height: 1.45; }
+  .big { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 20px; margin-bottom: 12px; }
+  .big .n { font-size: 4.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .big .lab { font-size: 1.15rem; font-weight: 600; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card .n { font-size: 2.2rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .card .lab { margin-top: 6px; font-weight: 600; }
+  .card .hint { margin-top: 4px; color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+  button { margin-top: 22px; font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; background: var(--ink); color: #111; border: 0; border-radius: 8px; padding: 14px 18px; cursor: pointer; }
+  .notes { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+  .notes p { margin: 0 0 10px; }
+  .notes a { color: var(--amber); }
+  .err { color: #ef7462; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="logo" href="/"><span class="rec" aria-hidden="true"></span>i'm just nate</a>
+    <span class="mono">Numbers</span>
+  </header>
+
+  <h1>Comfort Audit</h1>
+  <p class="sub">Totals since Dec 7, 2026. <span id="when"></span></p>
+
+  <div class="big">
+    <div class="n" id="finished">…</div>
+    <div class="lab">people finished the quiz</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="n" id="started">…</div>
+      <div class="lab">started</div>
+      <div class="hint" id="rate">&nbsp;</div>
+    </div>
+    <div class="card">
+      <div class="n" id="unlocked">…</div>
+      <div class="lab">unlocked all 7 ladders</div>
+      <div class="hint">Used the word or the welcome-email button</div>
+    </div>
+  </div>
+
+  <button type="button" id="refresh">Refresh</button>
+  <p class="err" id="err" role="status"></p>
+
+  <div class="notes">
+    <p>Each number goes up by one when someone taps <b>Take the quiz</b>, finishes the last step, or unlocks the ladders for the first time. Nobody's answers or scores are sent anywhere.</p>
+    <p>Counted once per person per quiz. Someone who retakes it counts again. Your new subscriber total lives in Substack (Dashboard → Subscribers).</p>
+    <p>Testing it yourself? Open <a href="/comfortquiz/?nocount=1">imjustnate.com/comfortquiz/?nocount=1</a> once on each phone or browser you test with, and those runs won't count.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var BASE = "https://abacus.jasoncameron.dev/get/imjustnate/";
+  function get(key) {
+    return fetch(BASE + key, { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) return 0;           // nobody yet
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().then(function (j) { return j.value || 0; });
+    });
+  }
+  function fmt(n) { return Number(n).toLocaleString("en-US"); }
+  function load() {
+    document.getElementById("err").textContent = "";
+    Promise.all([get("comfortquiz-finished"), get("comfortquiz-started"), get("comfortquiz-unlocked")]).then(function (v) {
+      document.getElementById("finished").textContent = fmt(v[0]);
+      document.getElementById("started").textContent = fmt(v[1]);
+      document.getElementById("unlocked").textContent = fmt(v[2]);
+      document.getElementById("rate").textContent = v[1] ? Math.round(v[0] / v[1] * 100) + "% of them finished" : " ";
+      document.getElementById("when").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+    }).catch(function () {
+      document.getElementById("err").textContent = "Couldn't reach the counter just now. Try Refresh in a minute.";
+    });
+  }
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
