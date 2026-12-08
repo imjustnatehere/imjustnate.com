@@ -304,6 +304,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bubble::before { content: ""; position: absolute; top: -8px; left: 34px; width: 14px; height: 14px; background: #171a26; border-top: 1px solid rgba(135, 150, 220, 0.35); border-left: 1px solid rgba(135, 150, 220, 0.35); transform: rotate(45deg); }
 .bubble p { margin: 0; max-width: none; }
 .bubble .muted { color: #c3c8e6; }
+.bubble .savebox { max-width: none; margin-top: 4px; padding: 12px 0 0; background: transparent; border: 0; border-top: 1px solid rgba(135, 150, 220, 0.35); border-radius: 0; }
 .jump { justify-content: space-between; }
 .savebox { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .savebox p { margin: 0; }
@@ -1942,7 +1943,7 @@ body { font-size: var(--t-body); }
         '<div class="score-row"><div class="score" aria-label="Comfort Score ' + sc.overall + ' percent">' + sc.overall + '<small>%</small></div>' +
         '<div class="band"><span class="eyebrow">Comfort Score</span><span class="band-name">' + band.name + '</span></div></div>' +
         '<div class="bubble"><p class="lead"><b>' + sc.overall + '%</b> of your life is lived playing it safe. ' + pushLine + '</p>' +
-        '<p class="muted">' + band.text + '</p></div>' +
+        '<p class="muted">' + band.text + '</p>' +
         '<div class="savebox" role="group" aria-labelledby="save-h">' +
           '<p class="save-top"><b id="save-h">Save your results</b> ' +
             (IN_APP ? '<span class="inapp-warn">You\'re in ' + IN_APP + '\'s browser. Save before you close it or you could lose your results.</span>' : '<span>They only live in this browser.</span>') + '</p>' +
@@ -1955,7 +1956,7 @@ body { font-size: var(--t-body); }
             '<span class="status" id="code-copy-status" role="status"></span><span class="status" id="pdf-status" role="status"></span></p>' +
           '<p class="fine" id="pdf-note" hidden>Downloads don\'t work here. Use Copy as text.</p>' +
           '<div id="code-fallback"></div><div id="res-fallback"></div>' +
-        '</div>' +
+        '</div></div>' +
         '<a class="jump" href="#your-ladder" id="jump-ladder">How to get less scared: your ladder <span aria-hidden="true">↓</span></a>' +
         (replay ? '<p class="fine">A saved result from ' + fmtDate(nowIso) + '.</p>' : '') +
       '</header>' +
